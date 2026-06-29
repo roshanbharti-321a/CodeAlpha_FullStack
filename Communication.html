@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConnectX - Communication App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{background:linear-gradient(135deg,#0f172a,#1e293b);color:white}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.25);backdrop-filter:blur(10px)}
+.logo{font-size:28px;font-weight:bold}
+.container{padding:25px}
+.hero{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.video{background:#111827;border-radius:20px;height:420px;display:flex;justify-content:center;align-items:center;font-size:24px}
+.panel{background:#111827;border-radius:20px;padding:20px}
+input{width:100%;padding:10px;border:none;border-radius:10px;margin-bottom:10px}
+button{padding:10px 15px;border:none;border-radius:10px;cursor:pointer;margin:5px}
+.actions button{background:#2563eb;color:white}
+.chat{margin-top:20px;height:250px;overflow:auto;background:#0f172a;padding:10px;border-radius:10px}
+.msg{background:#334155;padding:8px;margin:8px 0;border-radius:8px}
+.whiteboard{margin-top:25px;background:white;border-radius:20px;padding:10px}
+canvas{background:white;border-radius:10px;width:100%;height:300px}
+.files{margin-top:20px;background:#111827;padding:15px;border-radius:15px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px}
+.card{background:#111827;padding:15px;border-radius:15px;text-align:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎥 ConnectX</div>
+<div>CodeAlpha Task 4</div>
+</header>
+
+<div class="container">
+<div class="stat">
+<div class="card"><h2>12</h2><p>Participants</p></div>
+<div class="card"><h2>34</h2><p>Files Shared</p></div>
+<div class="card"><h2>98%</h2><p>Connection Quality</p></div>
+</div>
+
+<div class="hero">
+<div>
+<div class="video">📹 Video Conference Area</div>
+
+<div class="whiteboard">
+<h3 style="color:black;margin-bottom:10px">Collaborative Whiteboard</h3>
+<canvas id="canvas"></canvas>
+<button onclick="clearBoard()">Clear</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Create Meeting</h3>
+<input id="meeting" placeholder="Meeting ID">
+<div class="actions">
+<button onclick="joinMeeting()">Join</button>
+<button onclick="alert('Screen Sharing Started')">Share Screen</button>
+<button onclick="alert('Microphone Muted')">Mute</button>
+<button onclick="alert('Camera Disabled')">Camera Off</button>
+</div>
+
+<div class="files">
+<h3>📁 File Sharing</h3>
+<input type="file" onchange="uploadFile(this)">
+<div id="uploads"></div>
+</div>
+
+<h3 style="margin-top:15px">💬 Team Chat</h3>
+<input id="chatInput" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
+
+<div class="chat" id="chat">
+<div class="msg">Welcome to ConnectX</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+function joinMeeting(){
+const id=document.getElementById('meeting').value;
+alert('Joined Meeting: '+id);
+}
+
+function sendMessage(){
+const text=document.getElementById('chatInput').value;
+if(!text)return;
+const div=document.createElement('div');
+div.className='msg';
+div.innerText=text;
+document.getElementById('chat').appendChild(div);
+document.getElementById('chatInput').value='';
+}
+
+function uploadFile(input){
+if(input.files.length){
+const p=document.createElement('p');
+p.innerText='📄 '+input.files[0].name;
+document.getElementById('uploads').appendChild(p);
+}
+}
+
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+canvas.width=800;
+canvas.height=300;
+
+let draw=false;
+canvas.addEventListener('mousedown',()=>draw=true);
+canvas.addEventListener('mouseup',()=>draw=false);
+canvas.addEventListener('mousemove',e=>{
+if(!draw)return;
+ctx.lineWidth=2;
+ctx.lineTo(e.offsetX,e.offsetY);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(e.offsetX,e.offsetY);
+});
+
+function clearBoard(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+</script>
+</body>
+</html>

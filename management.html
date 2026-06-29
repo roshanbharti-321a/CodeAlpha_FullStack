@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectFlow Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{background:#0f172a;color:#fff}
+.header{padding:20px;display:flex;justify-content:space-between;align-items:center;background:#111827}
+.logo{font-size:28px;font-weight:700}
+.container{padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.card{background:rgba(255,255,255,.08);padding:20px;border-radius:18px;backdrop-filter:blur(10px)}
+.card h2{font-size:32px}
+.top{display:flex;gap:15px;flex-wrap:wrap;margin:20px 0}
+input,select,button{padding:10px;border:none;border-radius:10px}
+button{cursor:pointer;background:#3b82f6;color:#fff}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.column{background:#111827;border-radius:20px;padding:15px;min-height:400px}
+.column h3{text-align:center;margin-bottom:10px}
+.task{background:#1f2937;padding:12px;border-radius:12px;margin:10px 0;cursor:grab}
+.high{border-left:5px solid #ef4444}
+.medium{border-left:5px solid #f59e0b}
+.low{border-left:5px solid #22c55e}
+.team{margin-top:25px;display:flex;gap:15px;flex-wrap:wrap}
+.member{background:#111827;padding:15px;border-radius:15px}
+.progress{height:12px;background:#374151;border-radius:20px;margin-top:10px}
+.bar{height:100%;width:0;background:#22c55e;border-radius:20px}
+@media(max-width:900px){.board{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="header">
+<div class="logo">🚀 ProjectFlow Pro</div>
+<div>CodeAlpha Task 3</div>
+</div>
+
+<div class="container">
+<div class="stats">
+<div class="card"><p>Total Tasks</p><h2 id="total">0</h2></div>
+<div class="card"><p>Completed</p><h2 id="doneCount">0</h2></div>
+<div class="card"><p>In Progress</p><h2 id="progressCount">0</h2></div>
+<div class="card"><p>Productivity</p><h2 id="percent">0%</h2></div>
+</div>
+
+<div class="top">
+<input id="taskName" placeholder="Task Name">
+<select id="priority">
+<option value="high">High Priority</option>
+<option value="medium">Medium Priority</option>
+<option value="low">Low Priority</option>
+</select>
+<button onclick="addTask()">Add Task</button>
+</div>
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<div class="board">
+<div class="column" id="todo" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>📋 To Do</h3>
+</div>
+
+<div class="column" id="progressCol" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>⚡ In Progress</h3>
+</div>
+
+<div class="column" id="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>✅ Done</h3>
+</div>
+</div>
+
+<div class="team">
+<div class="member">👨‍💻 Rishu - Frontend Developer</div>
+<div class="member">🎨 UI/UX Designer</div>
+<div class="member">⚙️ Backend Developer</div>
+<div class="member">📊 Project Manager</div>
+</div>
+</div>
+
+<script>
+let count=0;
+
+function addTask(){
+const name=document.getElementById('taskName').value;
+const priority=document.getElementById('priority').value;
+
+if(name==="") return;
+
+const task=document.createElement('div');
+task.className='task '+priority;
+task.id='task'+count++;
+task.draggable=true;
+task.ondragstart=drag;
+
+task.innerHTML=`<strong>${name}</strong><br><small>${priority.toUpperCase()}</small>`;
+
+document.getElementById('todo').appendChild(task);
+document.getElementById('taskName').value='';
+updateStats();
+}
+
+function drag(ev){
+ev.dataTransfer.setData("text",ev.target.id);
+}
+
+function allowDrop(ev){
+ev.preventDefault();
+}
+
+function drop(ev){
+ev.preventDefault();
+const data=ev.dataTransfer.getData("text");
+ev.currentTarget.appendChild(document.getElementById(data));
+updateStats();
+}
+
+function updateStats(){
+const total=document.querySelectorAll('.task').length;
+const done=document.querySelector('#done').querySelectorAll('.task').length;
+const prog=document.querySelector('#progressCol').querySelectorAll('.task').length;
+
+document.getElementById('total').innerText=total;
+document.getElementById('doneCount').innerText=done;
+document.getElementById('progressCount').innerText=prog;
+
+const per=total?Math.round((done/total)*100):0;
+document.getElementById('percent').innerText=per+'%';
+document.getElementById('bar').style.width=per+'%';
+}
+
+['Landing Page UI','Database Integration','Authentication System'].forEach(t=>{
+document.getElementById('taskName').value=t;
+addTask();
+});
+</script>
+</body>
+</html>
